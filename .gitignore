@@ -1,0 +1,26 @@
+# secrets / local env (never commit real share tokens)
+.env
+.env.local
+.env*.local
+
+# local one-off orchestration helper (bulk fetch + assets for first run)
+/scripts/finalize.sh
+
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+
+# downloaded source images & generated assets (large, not committed)
+/data/
+/public/thumbs/
+/public/originals
+/public/manifest.json
+
+# misc
+*.log
+.DS_Store
+next-env.d.ts
+*.tsbuildinfo

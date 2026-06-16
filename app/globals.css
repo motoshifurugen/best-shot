@@ -1,0 +1,796 @@
+/* ---- Theme tokens ----
+ * Single source of truth for all colors/sizing. Components and the rest of
+ * this file reference these vars — avoid hardcoding hex values elsewhere.
+ * Direction: "refined dark gallery" — near-black so photos are the hero,
+ * one warm gold accent reserved for "the winner / the best".
+ *
+ * This stylesheet is MOBILE-FIRST: the base rules describe the phone layout
+ * (portrait, ~390–430px wide), and `@media (min-width: …)` blocks progressively
+ * enhance for tablet and desktop. There are no desktop-first max-width overrides.
+ */
+:root {
+  --bg: #0c0d10; /* near-black app background */
+  --bg-stage: #08090b; /* even darker surface behind a match — frames the photos */
+  --bg-elevated: #16181d;
+  --bg-card: #16181d;
+  --border: #2a2e38;
+  --border-dim: #20242c;
+  --text: #f2f4f8;
+  --text-dim: #8b94a3;
+  --text-faint: #626b7a; /* dim hints / key labels */
+  --accent: #ffb020; /* warm gold — "best shot" */
+  --accent-strong: #ff9500;
+  --accent-soft: rgba(255, 176, 32, 0.18); /* glow / soft fills */
+  --accent-ink: #1a1205; /* text on top of gold fills */
+  --good: #46c98b;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  --shadow-glow: 0 0 0 2px var(--accent), 0 10px 36px rgba(255, 176, 32, 0.18);
+  /* App padding: tight on phones, roomier on desktop (overridden below). */
+  --app-pad: 12px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  /* Belt-and-suspenders against any child causing a sideways scroll on phones. */
+  overflow-x: hidden;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN",
+    "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+  font-size: 16px; /* comfortable mobile base (>= 15px) */
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  /* Kill the grey flash iOS/Android paint on tap; our own :active styles
+     provide the feedback instead. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font-family: inherit;
+}
+
+img {
+  display: block;
+}
+
+/* Visible keyboard focus on every interactive element. Mouse clicks don't
+ * trigger :focus-visible, so this stays out of the way for pointer users. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---- Layout shell ----
+ * The container hugs the phone edges with a small pad and respects the safe
+ * area on the left/right (landscape notch) and bottom (home indicator). */
+.app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--app-pad);
+  padding-left: max(var(--app-pad), env(safe-area-inset-left));
+  padding-right: max(var(--app-pad), env(safe-area-inset-right));
+  padding-bottom: max(var(--app-pad), env(safe-area-inset-bottom));
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  /* Compact on phones; the top safe-area keeps the brand clear of the notch. */
+  padding: 10px 14px;
+  padding-top: max(10px, env(safe-area-inset-top));
+  padding-left: max(14px, env(safe-area-inset-left));
+  padding-right: max(14px, env(safe-area-inset-right));
+  background: rgba(12, 13, 16, 0.82);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-dim);
+  /* Header chrome shouldn't be text-selectable on a tap. */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.app-header h1 .star {
+  color: var(--accent);
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* Header reset button: short label on phones, full label from tablet up. */
+.label-short {
+  display: inline;
+}
+.label-full {
+  display: none;
+}
+
+/* ---- Buttons ---- */
+.btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  padding: 11px 18px;
+  min-height: 44px; /* comfortable tap target */
+  border-radius: 999px;
+  font-size: 1rem;
+  cursor: pointer;
+  user-select: none; /* button chrome shouldn't select text on a long-press */
+  -webkit-user-select: none;
+  transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.btn:hover {
+  border-color: var(--accent);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: var(--accent-ink);
+  border-color: transparent;
+  font-weight: 700;
+}
+.btn-primary:hover:not(:disabled) {
+  border-color: transparent;
+}
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-dim);
+}
+.btn-ghost:hover {
+  border-color: var(--border);
+  color: var(--text);
+}
+.btn-sm {
+  padding: 8px 14px;
+  min-height: 40px; /* still thumb-friendly on phones */
+  font-size: 0.9rem;
+}
+
+/* ---- Centered status / loading ---- */
+.center-screen {
+  min-height: 70vh;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--text-dim);
+  padding: 24px;
+}
+
+/* ---- Picker ---- */
+.picker-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+}
+.folder-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  justify-content: space-between; /* prev | title | next spread across the row */
+}
+.folder-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  flex: 1;
+  min-width: 0; /* allow truncation rather than pushing buttons off-screen */
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Folder chips: a single horizontally scrollable row so a long folder list
+ * never wraps and pushes the thumbnail grid down a whole screen. */
+.folder-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin: 8px 0 14px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch; /* momentum scroll on iOS */
+  scrollbar-width: none; /* hide scrollbar (Firefox) */
+  /* Let chips bleed to the screen edges so the row reads as scrollable. */
+  padding: 2px var(--app-pad);
+  margin-left: calc(-1 * var(--app-pad));
+  margin-right: calc(-1 * var(--app-pad));
+}
+.folder-chips::-webkit-scrollbar {
+  display: none; /* hide scrollbar (WebKit) */
+}
+.chip {
+  flex: 0 0 auto; /* don't shrink — keep each chip on one line */
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-dim);
+  border-radius: 999px;
+  padding: 8px 16px;
+  min-height: 40px;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.chip:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.chip.active {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: transparent;
+  font-weight: 700;
+}
+.chip .chip-count {
+  opacity: 0.7;
+  margin-left: 4px;
+}
+
+/* ~3 columns on a phone (96px min); fills more columns as the screen grows. */
+.thumb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+  /* Reserve room so the sticky bottom bar never hides the last thumbnail row.
+     ~96px bar + the bottom safe area. */
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+.thumb {
+  position: relative;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 2px solid var(--border-dim);
+  background: var(--bg-stage);
+  cursor: pointer;
+  aspect-ratio: 1 / 1; /* square cells */
+  user-select: none;
+  -webkit-user-select: none;
+  /* Lift on hover/selection. Transform kept tiny + cheap. */
+  transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.thumb:hover {
+  transform: translateY(-2px);
+  border-color: var(--border);
+}
+.thumb:active {
+  transform: scale(0.97);
+}
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.thumb.selected {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-glow);
+}
+.thumb .check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.55);
+  color: transparent; /* hidden until selected */
+  font-size: 0.9rem;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+.thumb.selected .check {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Sticky bottom action bar: persistent "N selected + Start", always within
+ * thumb reach. Bleeds to the app padding edges and clears the home indicator. */
+.picker-summary {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* Bleed past the .app padding so the bar spans the full width. */
+  margin: 0 calc(-1 * var(--app-pad));
+  padding: 12px 16px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+  background: rgba(12, 13, 16, 0.92);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--border);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.picker-summary .count {
+  font-size: 1rem;
+  white-space: nowrap;
+}
+.counter {
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 1.2rem;
+}
+.picker-summary .helper {
+  /* On a phone the helper sits under the count to avoid crowding the button.
+     It re-flows inline from tablet up. */
+  flex-basis: 100%;
+  order: 3;
+  color: var(--text-faint);
+  font-size: 0.8rem;
+}
+.picker-summary .btn-primary {
+  /* The start button takes the remaining width so it's a big, easy target. */
+  flex: 1;
+  max-width: 60%;
+}
+
+/* ---- Tournament ----
+ * The match "stage": a darker surface that visually recedes so the two photos
+ * read as the subject. */
+.match-stage {
+  background: var(--bg-stage);
+  border-radius: var(--radius);
+  padding: 10px;
+  margin: 8px 0;
+}
+
+/* Progress info pinned to the top of the stage so it never scrolls away. */
+.match-header {
+  text-align: center;
+  margin: 2px 0 10px;
+}
+.match-header .round {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.match-header .progress-text {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  margin-top: 2px;
+}
+.match-header .remaining {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* PHONE BASE: a head-to-head duel — two tall columns side by side with a thin
+ * VS gutter between them. Each photo uses as much height as possible so a
+ * portrait phone still shows two comparable, tappable images at a glance. */
+.versus {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  gap: 8px;
+  margin: 6px 0;
+}
+.contender {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 3px solid var(--border-dim);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: #000; /* letterbox for any aspect ratio */
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.contender:hover,
+.contender:focus-visible {
+  transform: scale(1.02);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 14px 40px rgba(255, 176, 32, 0.16);
+  outline: none; /* the gold glow above is the focus indicator */
+}
+.contender:active {
+  transform: scale(0.99);
+}
+.contender img {
+  width: 100%;
+  /* Tall columns: fill most of the viewport height on a phone. `contain` over
+     black keeps both portrait and landscape photos looking intentional. */
+  height: 64vh;
+  max-height: 64vh;
+  object-fit: contain;
+  background: #000;
+}
+
+/* "no.X" seed badge — small, top-left, unobtrusive. */
+.contender .seed-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  backdrop-filter: blur(4px);
+}
+
+/* Caption overlay that fades in on hover/focus (pointer/keyboard only — phones
+ * use the dedicated "タップで選ぶ" hint instead). */
+.contender .pick-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 2;
+  padding: 14px 12px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--accent);
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0));
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+.contender:hover .pick-overlay,
+.contender:focus-visible .pick-overlay {
+  opacity: 1;
+}
+
+/* Brief gold flash on the chosen photo before advancing. */
+.contender.picked {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-glow);
+}
+
+.vs-badge {
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+
+/* The bye placeholder reuses .contender's frame but isn't clickable. */
+.contender.bye {
+  display: grid;
+  place-items: center;
+  cursor: default;
+  color: var(--text-dim);
+  min-height: 30vh;
+}
+
+/* Tap hint shown on phones; keyboard hint shown from tablet up (swapped below). */
+.tap-hint {
+  text-align: center;
+  color: var(--text-faint);
+  font-size: 0.85rem;
+  margin: 12px 0 6px;
+}
+.key-hints {
+  display: none; /* hidden on phones — keyboard shortcuts are desktop-only */
+  text-align: center;
+  color: var(--text-faint);
+  font-size: 0.85rem;
+  margin: 14px 0 6px;
+}
+
+/* Undo is a large, easy-to-hit target within thumb reach on phones. */
+.btn-undo {
+  width: 100%;
+}
+
+/* ---- Progress bar ---- */
+.progressbar {
+  height: 8px;
+  width: 100%;
+  background: var(--bg-card);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 10px 0 4px;
+}
+.progressbar > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+  transition: width 0.25s ease;
+}
+
+/* ---- Result ---- */
+.champion {
+  text-align: center;
+  margin: 6px 0 24px;
+}
+.champion .label {
+  color: var(--accent);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  margin-bottom: 12px;
+  font-size: 1.05rem;
+}
+.champion img {
+  /* Full-bleed-ish hero on a phone: the first thing seen. */
+  width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  margin: 0 auto;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 3px solid var(--accent);
+}
+.champion .name {
+  margin-top: 10px;
+  color: var(--text-dim);
+}
+/* Gentle reveal of the champion on mount. */
+.champion .reveal {
+  animation: champ-in 0.5s ease both;
+}
+@keyframes champ-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Best-8 ranking: 2 columns on a phone, more as the screen grows. */
+.best-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 16px 0;
+}
+.best-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border-dim);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+.best-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border);
+}
+/* Top-3 cards get a subtle gold edge to read as a podium. */
+.best-card.podium {
+  border-color: var(--accent);
+}
+.best-card img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+.best-card .meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+}
+.best-card .tier {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* Rank badge (1〜8, with medals for top 3) on each best card. */
+.rank-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  backdrop-filter: blur(4px);
+}
+.rank-badge.medal {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Action buttons (ZIP / restart): stacked & full-width on a phone so they're
+ * big and not cramped. The primary ZIP button leads. */
+.actions-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 20px 0;
+}
+.actions-row .btn {
+  width: 100%;
+}
+
+.section-title {
+  font-size: 1rem;
+  color: var(--text-dim);
+  margin: 24px 0 8px;
+  text-transform: none;
+}
+
+/* ============================================================================
+ * TABLET / DESKTOP ENHANCEMENTS (mobile-first: layer up from the phone base)
+ * ========================================================================== */
+
+/* >= 600px: small tablets / large phones in landscape. */
+@media (min-width: 600px) {
+  .best-grid {
+    /* Comfortable auto-fill grid once there's width for it. */
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
+  }
+  .thumb-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+  }
+  .actions-row {
+    /* Buttons sit side by side and size to content from tablet up. */
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .actions-row .btn {
+    width: auto;
+  }
+}
+
+/* >= 720px: treat as "desktop". Restore the roomier desktop presentation. */
+@media (min-width: 720px) {
+  :root {
+    --app-pad: 16px;
+  }
+  .app-header {
+    padding: 14px 18px;
+  }
+  .app-header h1 {
+    font-size: 1.1rem;
+  }
+  .label-short {
+    display: none; /* swap to the full reset label */
+  }
+  .label-full {
+    display: inline;
+  }
+  .match-stage {
+    padding: 16px;
+  }
+  .match-header {
+    margin: 4px 0 14px;
+  }
+  .match-header .round {
+    font-size: 1.35rem;
+  }
+  .match-header .progress-text {
+    font-size: 0.95rem;
+  }
+  .versus {
+    gap: 14px;
+    margin: 8px 0;
+  }
+  .contender img {
+    /* Photos dominate the screen on desktop. */
+    height: 70vh;
+    max-height: 70vh;
+  }
+  .contender .seed-badge {
+    font-size: 0.8rem;
+    padding: 3px 10px;
+  }
+  .vs-badge {
+    font-size: 1.2rem;
+    letter-spacing: 0.08em;
+  }
+  /* On desktop the keyboard shortcuts are useful; hide the tap hint. */
+  .tap-hint {
+    display: none;
+  }
+  .key-hints {
+    display: block;
+  }
+  /* Undo returns to an inline, content-width button. */
+  .btn-undo {
+    width: auto;
+  }
+  /* Folder chips can wrap normally with the extra width. */
+  .folder-chips {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding: 0;
+    margin: 8px 0 18px;
+  }
+  .folder-title {
+    flex: 0 0 auto;
+    min-width: 7em;
+  }
+  .folder-nav {
+    width: auto;
+    justify-content: flex-start;
+  }
+  /* The picker summary helper flows back inline next to the count. */
+  .picker-summary {
+    flex-wrap: wrap;
+  }
+  .picker-summary .helper {
+    flex-basis: auto;
+    order: 0;
+  }
+  .picker-summary .btn-primary {
+    flex: 0 0 auto;
+    max-width: none;
+  }
+}
+
+/* ---- Reduced motion ----
+ * Honor the OS setting: kill transforms/transitions/animations so motion-
+ * sensitive users get instant, static state changes (no decoration).
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .contender:hover,
+  .contender:focus-visible,
+  .thumb:hover,
+  .best-card:hover {
+    transform: none;
+  }
+}
